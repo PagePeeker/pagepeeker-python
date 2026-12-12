@@ -19,6 +19,7 @@ ID = "a" * 32
 QUEUED = {"id": ID, "status": "queued"}
 DONE = {"id": ID, "status": "done", "title": "Example"}
 RATE_LIMITED = {"error": {"code": "rate_limited", "message": "Slow down"}}
+NO_RESPONSE = {"error": {"code": "test_error", "message": "The test queued no response for this request."}}
 
 
 class FakeApi(BaseHTTPRequestHandler):
@@ -38,7 +39,8 @@ class FakeApi(BaseHTTPRequestHandler):
                 "body": json.loads(body) if body else None,
             }
         )
-        status, payload, headers = (FakeApi.responses.pop(0) + ({},))[:3]
+        response = FakeApi.responses.pop(0) if FakeApi.responses else (500, NO_RESPONSE)
+        status, payload, headers = (response + ({},))[:3]
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         for name, value in headers.items():
@@ -112,7 +114,7 @@ class PagePeekerTest(unittest.TestCase):
         self.assertEqual(caught.exception.id, ID)
 
     def test_screenshot_times_out_with_the_render_id(self):
-        FakeApi.responses += [(202, QUEUED)] * 5
+        FakeApi.responses += [(202, QUEUED)] * 20
 
         with self.assertRaises(PagePeekerError) as caught:
             self.client(timeout=0.03).screenshot("example.com")
