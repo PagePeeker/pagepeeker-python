@@ -1,7 +1,8 @@
 # PagePeeker for Python
 
 Website screenshots from Python. PagePeeker's screenshot API renders any URL in a real Chrome browser and gives you the image: the
-browser window or the whole page, any size, JPEG, PNG or WebP, with cookie banners and ads blocked. This is its Python SDK: one
+browser window, the whole page or one element, on a desktop, phone or tablet, as JPEG, PNG, WebP or PDF, with cookie banners and
+ads blocked. This is its Python SDK: one
 module, the standard library only, typed.
 
 - **Docs:** https://pagepeeker.com/docs/v3/
@@ -41,14 +42,23 @@ its size and type, and the page's `title`, `description`, `final_url` and `statu
 
 ## Options
 
-The options are the API's, with its names, as keyword arguments: https://pagepeeker.com/docs/v3/options/
+The options are the API's, with its names, as keyword arguments: https://pagepeeker.com/docs/v3/options/, with
+the names of the [devices](https://pagepeeker.com/docs/v3/options/#devices).
 
 ```python
 # The whole page, in PNG, at 2x
 pp.screenshot("example.com", full_page=True, format="png", device_scale_factor=2)
 
-# A phone-sized window, dark mode, after the page's main element appears
-pp.screenshot("example.com", viewport_width=390, viewport_height=844, dark_mode=True, wait_for_selector="main")
+# As an iPhone 17 shows it, in dark mode
+pp.screenshot("example.com", device="iphone-17", dark_mode=True)
+
+# One element of the page: its first paragraph
+pp.screenshot("example.com", selector="p")
+
+# A PDF of the whole page, on A4 unless pdf_paper says otherwise; its width and height are None
+pdf = pp.screenshot("example.com", format="pdf", pdf_paper="letter")
+with open("example.pdf", "wb") as file:
+    file.write(pp.download(pdf))
 
 # The image as base64 in the response: nothing to download, ready to pass to an AI model or store
 shot = pp.screenshot("example.com", width=800, inline=True)
@@ -102,7 +112,7 @@ A `429` (over your requests a minute) is retried after its `Retry-After` when th
 | `screenshot(url, timeout=None, **options)` | Renders and waits until done; raises a failed render. `timeout` in seconds, 120 by default. |
 | `create_shot(url, **options)` | `POST /v3/shot`: returns the response without waiting (`done`, `queued` or `failed`). |
 | `get_shot(shot_id, inline=False)` | `GET /v3/shot/{id}`: returns a render by its id. |
-| `download(shot)` | The image's bytes, from `image_base64` or its `url`. |
+| `download(shot)` | The bytes of the image or PDF, from `image_base64` or its `url`. |
 | `signed_url(url, **options)` | A signed link, for an `<img src>`. |
 | `usage()` | Renders used this period, and your plan's limits. |
 | `reasons()`, `reason(code)` | The reasons a render can fail: all of them, or one. |

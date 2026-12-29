@@ -15,7 +15,7 @@ import urllib.request
 from typing import Any
 
 __all__ = ["PagePeeker", "PagePeekerError", "__version__"]
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 BASE_URL = "https://api.pagepeeker.com/v3"
 MAX_WAIT = 60  # seconds
@@ -111,11 +111,11 @@ class PagePeeker:
         return self._request("GET", _shot_path(shot_id, inline))
 
     def download(self, shot: dict[str, Any]) -> bytes:
-        """Returns the image's bytes."""
+        """Returns the bytes of the image or PDF."""
         if isinstance(shot.get("image_base64"), str):
             return base64.b64decode(shot["image_base64"])
         if not shot.get("url"):
-            message = f"Render {shot.get('id')} has no image (status: {shot.get('status')})."
+            message = f"Render {shot.get('id')} has no file (status: {shot.get('status')})."
             raise PagePeekerError("invalid_response", message, id=shot.get("id"))
 
         request = urllib.request.Request(shot["url"], headers={"User-Agent": USER_AGENT})

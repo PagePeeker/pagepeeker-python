@@ -193,6 +193,22 @@ class PagePeekerTest(unittest.TestCase):
         signature = hmac.new(b"secret", query.encode(), hashlib.sha256).hexdigest()
         self.assertEqual(url, f"{BASE_URL}/shot?{query}&signature={signature}")
 
+    def test_signed_url_encodes_a_selector(self):
+        url = self.client().signed_url("example.com", selector="#a > .b", device="iphone-17")
+
+        query = "url=example.com&selector=%23a%20%3E%20.b&device=iphone-17&key_id="
+        self.assertTrue(url.startswith(f"{BASE_URL}/shot?{query}"), url)
+
+    def test_screenshot_returns_a_pdf_without_width_and_height(self):
+        pdf = {**DONE, "url": f"{BASE_URL}/files/x.pdf", "content_type": "application/pdf", "width": None, "height": None}
+        FakeApi.responses += [(200, pdf), (200, "%PDF-1.4")]
+        shot = self.client().screenshot("example.com", format="pdf", pdf_paper="a3", pdf_landscape=True)
+
+        self.assertIsNone(shot["width"])
+        body = {"url": "example.com", "format": "pdf", "pdf_paper": "a3", "pdf_landscape": True, "wait": 60}
+        self.assertEqual(FakeApi.requests[0]["body"], body)
+        self.assertEqual(self.client().download(shot), b"%PDF-1.4")
+
     def test_signed_url_refuses_wait_fresh_and_inline_and_needs_a_signing_secret(self):
         with self.assertRaises(PagePeekerError) as caught:
             self.client().signed_url("example.com", fresh=True)

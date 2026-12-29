@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pagepeeker"
-version = "1.0.0"
-description = "PagePeeker's website screenshot API: screenshots of any web page in a real Chrome browser, thumbnails, full pages, signed image links. No dependencies."
+version = "1.1.0"
+description = "PagePeeker's website screenshot API: screenshots of any web page in a real Chrome browser, thumbnails, full pages, PDFs, phones and tablets, signed image links. No dependencies."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{ name = "PagePeeker" }]
-keywords = ["screenshot", "screenshot-api", "website-screenshot", "thumbnail", "webpage-screenshot", "headless-chrome", "url-to-image", "og-image", "pagepeeker"]
+keywords = ["screenshot", "screenshot-api", "website-screenshot", "thumbnail", "webpage-screenshot", "headless-chrome", "url-to-image", "url-to-pdf", "og-image", "pagepeeker"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
